@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.3.1
+
+- Preserve leading and trailing spaces in multipart manifest paths for batch uploads and site directory publication.
+- Preserve significant whitespace when encoding public site paths for GET and HEAD by site ID.
+- Preserve source filenames in single-file site publication for path, byte-array, and stream uploads.
+
 ## 0.3.0
 
 - Aligned the Maven artifact version, documentation, and HTTP User-Agent with version `0.3.0`.

@@ -347,7 +347,6 @@ public final class ObjectClient {
     public record UploadItem(String relativePath, UploadSource source) {
         /** Creates a validated item. */
         public UploadItem {
-            relativePath = Checks.text(relativePath, "relativePath");
             Uris.objectKey(relativePath);
             source = Objects.requireNonNull(source, "source");
         }

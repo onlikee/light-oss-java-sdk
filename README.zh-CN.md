@@ -3,7 +3,7 @@
 [English documentation](README.md)
 
 面向 Light OSS HTTP API 的 Java 21 同步 SDK。本库对应 Light OSS 的 Go/Gin API，不是 Amazon
-S3 客户端。0.3.0 覆盖 39 个 OpenAPI 操作，以及公开站点自定义域名的 GET/HEAD 路由。
+S3 客户端。0.3.1 覆盖 39 个 OpenAPI 操作，以及公开站点自定义域名的 GET/HEAD 路由。
 
 ## 环境与依赖
 
@@ -14,7 +14,7 @@ S3 客户端。0.3.0 覆盖 39 个 OpenAPI 操作，以及公开站点自定义�
 <dependency>
   <groupId>com.onlikee</groupId>
   <artifactId>light-oss-sdk</artifactId>
-  <version>0.3.0</version>
+  <version>0.3.1</version>
 </dependency>
 ```
 

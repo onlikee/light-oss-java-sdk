@@ -111,7 +111,7 @@ public sealed interface UploadSource permits UploadSource.PathSource, UploadSour
     record BytesSource(String filename, String contentType, byte[] bytes) implements UploadSource {
         /** Creates a byte-array-backed source. */
         public BytesSource {
-            filename = requireText(filename, "filename");
+            requireFilename(filename);
             contentType = requireText(contentType, "contentType");
             bytes = Arrays.copyOf(Objects.requireNonNull(bytes, "bytes"), bytes.length);
         }
@@ -147,7 +147,7 @@ public sealed interface UploadSource permits UploadSource.PathSource, UploadSour
             Supplier<? extends InputStream> streamSupplier) implements UploadSource {
         /** Creates a supplier-backed source. */
         public StreamSource {
-            filename = requireText(filename, "filename");
+            requireFilename(filename);
             contentType = requireText(contentType, "contentType");
             contentLength = contentLength == null ? OptionalLong.empty() : contentLength;
             if (contentLength.isPresent() && contentLength.getAsLong() < 0) {
@@ -163,6 +163,13 @@ public sealed interface UploadSource permits UploadSource.PathSource, UploadSour
                 throw new LightOssValidationException("streamSupplier returned null");
             }
             return stream;
+        }
+    }
+
+    // Single-file site publication uses the multipart filename as the object key's last segment.
+    private static void requireFilename(String filename) {
+        if (Objects.requireNonNull(filename, "filename").isEmpty()) {
+            throw new LightOssValidationException("filename must not be empty");
         }
     }
 

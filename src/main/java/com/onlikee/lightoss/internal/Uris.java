@@ -66,11 +66,7 @@ public final class Uris {
         return result.toString();
     }
 
-    public static String sitePath(String value) {
-        String path = ("/" + Checks.rawText(value, "site path")).strip();
-        if (path.equals("/")) {
-            return "";
-        }
+    public static String sitePath(String path) {
         if (path.indexOf('\0') >= 0 || path.indexOf('\\') >= 0) {
             throw new LightOssValidationException("site path contains unsupported characters");
         }
@@ -130,7 +126,7 @@ public final class Uris {
     }
 
     public static String encodeHeaderFilename(String value) {
-        return encode(Checks.text(value, "filename"));
+        return encode(value);
     }
 
     public static String decodePercent(String value) {
