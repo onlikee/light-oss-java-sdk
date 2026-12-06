@@ -13,14 +13,18 @@ import com.onlikee.lightoss.model.SignedUpload;
 import com.onlikee.lightoss.model.Visibility;
 import com.onlikee.lightoss.transfer.DownloadResponse;
 import com.onlikee.lightoss.transfer.UploadSource;
+import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class HttpContractTest {
     private static final String TIME = "2026-01-01T00:00:00Z";
@@ -32,6 +36,68 @@ class HttpContractTest {
             + "\"enabled\":true,\"index_document\":\"index.html\",\"error_document\":\"\","
             + "\"spa_fallback\":true,\"domains\":[\"demo.localhost\"],\"created_at\":\"" + TIME
             + "\",\"updated_at\":\"" + TIME + "\"}";
+
+    @Test
+    void multipartManifestsKeepDistinctObjectKeys() throws Exception {
+        try (TestHttpServer server = new TestHttpServer();
+             LightOssClient client = client(server)) {
+            List<ObjectClient.UploadItem> items = List.of(item("dist/app.js"), item("dist/app.js "),
+                    item("dist/ app.js"));
+            server.json(201, "{\"uploaded_count\":3,\"items\":[" + OBJECT + "]}");
+            client.objects().uploadBatch(ObjectClient.UploadBatchRequest.builder("demo", items).build());
+            assertWire(server, "POST", "/api/v1/buckets/demo/objects/batch", true);
+            assertManifestPaths(server.lastRequest().bodyText());
+
+            server.json(201, "{\"uploaded_count\":3,\"site\":" + SITE + "}");
+            client.sites().publish(SiteClient.PublishRequest.builder("demo", List.of("demo.localhost"), items).build());
+            assertWire(server, "POST", "/api/v1/sites/publish", true);
+            assertManifestPaths(server.lastRequest().bodyText());
+        }
+    }
+
+    @Test
+    void siteGetAndHeadEncodeSignificantSpaces() throws Exception {
+        try (TestHttpServer server = new TestHttpServer();
+             LightOssClient client = client(server)) {
+            server.response(200, "asset".getBytes(StandardCharsets.UTF_8), Map.of());
+            try (DownloadResponse response = client.sites().downloadPublished(1, " assets/app.js\u00A0 ")) {
+                assertEquals("asset", new String(response.body().readAllBytes(), StandardCharsets.UTF_8));
+            }
+            assertWire(server, "GET", "/sites/1/%20assets/app.js%C2%A0%20", false);
+
+            server.response(200, new byte[0], Map.of());
+            client.sites().headPublished(1, "asset.js ");
+            assertWire(server, "HEAD", "/sites/1/asset.js%20", false);
+
+            server.response(200, new byte[0], Map.of());
+            client.sites().headPublished(1, " ");
+            assertWire(server, "HEAD", "/sites/1/%20", false);
+        }
+    }
+
+    @Test
+    void singleFilePublicationEncodesSourceFilenamesWithoutTrimming(@TempDir Path directory) throws Exception {
+        Path file = Files.writeString(directory.resolve(" 页面.html"), "site");
+        byte[] bytes = {1};
+        List<UploadSource> sources = List.of(
+                UploadSource.fromPath(file, "text/html"),
+                UploadSource.fromBytes(" 页面.html ", "text/html", bytes),
+                UploadSource.fromInputStream(" 页面.html ", "text/html", () -> new ByteArrayInputStream(bytes)));
+        List<String> encodedFilenames = List.of(
+                "%20%E9%A1%B5%E9%9D%A2.html", "%20%E9%A1%B5%E9%9D%A2.html%20", "%20%E9%A1%B5%E9%9D%A2.html%20");
+        try (TestHttpServer server = new TestHttpServer();
+             LightOssClient client = client(server)) {
+            for (int index = 0; index < sources.size(); index++) {
+                server.json(201, SITE);
+                client.sites().publishFile(SiteClient.PublishFileRequest.builder(
+                        "demo", List.of("demo.localhost"), sources.get(index)).build());
+                assertWire(server, "POST", "/api/v1/sites/publish/file", true);
+                String filename = encodedFilenames.get(index);
+                assertTrue(server.lastRequest().bodyText().contains(
+                        "filename=\"" + filename + "\"; filename*=UTF-8''" + filename + "\r\n"));
+            }
+        }
+    }
 
     @Test
     void coversEveryOpenApiOperationAndHostRoutingExtension() throws Exception {
@@ -284,6 +350,12 @@ class HttpContractTest {
     private static ObjectClient.UploadItem item(String path) {
         return new ObjectClient.UploadItem(
                 path, UploadSource.fromBytes(path.substring(path.lastIndexOf('/') + 1), "text/plain", new byte[] {1}));
+    }
+
+    private static void assertManifestPaths(String body) {
+        assertTrue(body.contains("\"relative_path\":\"dist/app.js\""));
+        assertTrue(body.contains("\"relative_path\":\"dist/app.js \""));
+        assertTrue(body.contains("\"relative_path\":\"dist/ app.js\""));
     }
 
     private static Map<String, String> downloadHeaders() {

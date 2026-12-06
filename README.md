@@ -3,7 +3,7 @@
 [Chinese documentation](README.zh-CN.md)
 
 The synchronous Java 21 SDK for the Light OSS HTTP API. This library targets the Light OSS
-Go/Gin API; it is not an Amazon S3 client. Version 0.3.0 covers all 39 documented OpenAPI
+Go/Gin API; it is not an Amazon S3 client. Version 0.3.1 covers all 39 documented OpenAPI
 operations plus public custom-domain site GET and HEAD routing.
 
 ## Requirements and dependency
@@ -15,7 +15,7 @@ operations plus public custom-domain site GET and HEAD routing.
 <dependency>
   <groupId>com.onlikee</groupId>
   <artifactId>light-oss-sdk</artifactId>
-  <version>0.3.0</version>
+  <version>0.3.1</version>
 </dependency>
 ```
 

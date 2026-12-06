@@ -208,7 +208,7 @@ public final class SiteClient {
 
     private URI publicSiteUri(long siteId, String path) {
         String suffix = "/sites/" + Checks.positive(siteId, "siteId");
-        if (path != null && !path.isBlank()) {
+        if (path != null && !path.isEmpty()) {
             String encodedPath = Uris.sitePath(path);
             if (!encodedPath.isEmpty()) {
                 suffix += "/" + encodedPath;
