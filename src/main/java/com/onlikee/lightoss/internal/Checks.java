@@ -27,6 +27,14 @@ public final class Checks {
         return value;
     }
 
+    public static String nonEmptyText(String value, String name) {
+        Objects.requireNonNull(value, name);
+        if (value.isEmpty()) {
+            throw new LightOssValidationException(name + " must not be empty");
+        }
+        return value;
+    }
+
     public static String headerValue(String value, String name) {
         String checked = text(value, name);
         if (checked.indexOf('\r') >= 0 || checked.indexOf('\n') >= 0) {

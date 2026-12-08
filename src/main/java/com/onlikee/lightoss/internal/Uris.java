@@ -48,7 +48,7 @@ public final class Uris {
     }
 
     public static String objectKey(String value) {
-        String key = Checks.rawText(value, "objectKey");
+        String key = Checks.nonEmptyText(value, "objectKey");
         if (key.length() > 512 || key.indexOf('\0') >= 0 || key.indexOf('\\') >= 0) {
             throw new LightOssValidationException("objectKey contains unsupported characters or exceeds 512 characters");
         }

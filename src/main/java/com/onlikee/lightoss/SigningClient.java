@@ -84,7 +84,6 @@ public final class SigningClient {
     public record SignDownloadRequest(String bucket, String objectKey, Duration expiresIn) {
         public SignDownloadRequest {
             bucket = Checks.rawText(bucket, "bucket");
-            objectKey = Checks.rawText(objectKey, "objectKey");
             Uris.objectKey(objectKey);
             if (expiresIn != null) {
                 expiresIn = Checks.positive(expiresIn, "expiresIn");
@@ -129,7 +128,6 @@ public final class SigningClient {
         /** Creates a validated request. */
         public SignUploadRequest {
             bucket = Checks.rawText(bucket, "bucket");
-            objectKey = Checks.rawText(objectKey, "objectKey");
             Uris.objectKey(objectKey);
             maxSizeBytes = Checks.positive(maxSizeBytes, "maxSizeBytes");
             visibility = visibility == null ? Visibility.PRIVATE : visibility;

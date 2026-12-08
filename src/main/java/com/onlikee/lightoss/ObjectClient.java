@@ -285,7 +285,6 @@ public final class ObjectClient {
         /** Creates a validated request. */
         public UploadObjectRequest {
             bucket = Checks.rawText(bucket, "bucket");
-            key = Checks.rawText(key, "key");
             Uris.objectKey(key);
             source = Objects.requireNonNull(source, "source");
             originalFilename = Checks.text(originalFilename, "originalFilename");
@@ -448,7 +447,6 @@ public final class ObjectClient {
         /** Creates a validated request. */
         public DownloadObjectRequest {
             bucket = Checks.rawText(bucket, "bucket");
-            key = Checks.rawText(key, "key");
             Uris.objectKey(key);
         }
 

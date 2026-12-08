@@ -200,7 +200,7 @@ public final class ExplorerClient {
         public CreateFolderRequest {
             bucket = Checks.rawText(bucket, "bucket");
             prefix = prefix == null ? "" : prefix;
-            name = Checks.rawText(name, "name");
+            name = Checks.nonEmptyText(name, "name");
         }
     }
 
@@ -340,7 +340,7 @@ public final class ExplorerClient {
             if (!type.isRequestValue()) {
                 throw new LightOssValidationException("type must be file or directory");
             }
-            path = Checks.rawText(path, "path");
+            path = Checks.nonEmptyText(path, "path");
         }
     }
 

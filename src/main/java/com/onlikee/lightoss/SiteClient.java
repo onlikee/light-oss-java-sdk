@@ -491,7 +491,6 @@ public final class SiteClient {
         /** Creates a validated request. */
         public PublishObjectRequest {
             bucket = Checks.rawText(bucket, "bucket");
-            objectKey = Checks.rawText(objectKey, "objectKey");
             Uris.objectKey(objectKey);
             errorDocument = errorDocument == null ? "" : errorDocument;
             domains = SiteClient.domains(domains, true);

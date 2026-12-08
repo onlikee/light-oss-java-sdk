@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.onlikee.lightoss.exception.LightOssApiException;
 import com.onlikee.lightoss.exception.LightOssProtocolException;
+import com.onlikee.lightoss.exception.LightOssValidationException;
 import com.onlikee.lightoss.model.EntryType;
 import com.onlikee.lightoss.model.SignedUpload;
 import com.onlikee.lightoss.model.Visibility;
@@ -52,6 +53,25 @@ class HttpContractTest {
             client.sites().publish(SiteClient.PublishRequest.builder("demo", List.of("demo.localhost"), items).build());
             assertWire(server, "POST", "/api/v1/sites/publish", true);
             assertManifestPaths(server.lastRequest().bodyText());
+        }
+    }
+
+    @Test
+    void usesWhitespaceOnlyObjectKeyWithoutChangingItsValue() throws Exception {
+        try (TestHttpServer server = new TestHttpServer();
+             LightOssClient client = client(server)) {
+            assertThrows(LightOssValidationException.class,
+                    () -> client.objects().delete("demo", ""));
+
+            server.response(204, new byte[0], Map.of());
+            client.objects().delete("demo", " ");
+            assertWire(server, "DELETE", "/api/v1/buckets/demo/objects/%20", true);
+
+            var request = SigningClient.SignDownloadRequest.of("demo", " ", Duration.ofMinutes(5));
+            assertEquals(" ", request.objectKey());
+            assertEquals(" ", new ExplorerClient.DeleteItem(EntryType.FILE, " ").path());
+            assertEquals(" ", new ObjectClient.UploadItem(" ",
+                    UploadSource.fromBytes("item", "text/plain", new byte[0])).relativePath());
         }
     }
 
